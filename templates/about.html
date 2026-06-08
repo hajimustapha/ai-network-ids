@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="page-header mb-5">
+    <h1 class="page-title">
+      <i class="bi bi-info-circle-fill text-accent me-2"></i>About This Project
+    </h1>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Left: description -->
+    <div class="col-lg-8">
+
+      <div class="ids-card mb-4">
+        <h5 class="card-section-title mb-3">
+          <i class="bi bi-lightbulb-fill me-2 text-accent"></i>Project Overview
+        </h5>
+        <p>
+          This system is a final-year undergraduate cybersecurity project that implements an
+          <strong>AI-Based Network Intrusion Detection System (IDS)</strong>.
+          It applies supervised machine learning to classify network connections as either
+          <span class="text-safe">normal</span> or potential
+          <span class="text-danger">attacks</span>.
+        </p>
+        <p class="mb-0">
+          Rather than relying on rule-based signature matching, the system learns patterns
+          directly from labelled network traffic data, making it adaptable to new or
+          previously unseen attack variants.
+        </p>
+      </div>
+
+      <div class="ids-card mb-4">
+        <h5 class="card-section-title mb-3">
+          <i class="bi bi-database-fill me-2 text-accent"></i>NSL-KDD Dataset
+        </h5>
+        <p>
+          The model was trained on the <strong>NSL-KDD</strong> benchmark dataset, a refined
+          version of the original KDD Cup 1999 dataset.  Key improvements in NSL-KDD include:
+        </p>
+        <ul class="text-muted small">
+          <li>Removal of redundant records in the training set.</li>
+          <li>Proportional sampling ensures no classifier achieves trivially high accuracy.</li>
+          <li>Contains 41 features per connection and over 125 000 labelled samples.</li>
+          <li>Labels span four attack categories: DoS, Probe, R2L, and U2R.</li>
+        </ul>
+        <p class="mb-0 small text-muted">
+          For this project, attack labels are merged into a single binary class
+          (<code>attack = 1</code>), simplifying the task to binary classification.
+        </p>
+      </div>
+
+      <div class="ids-card mb-4">
+        <h5 class="card-section-title mb-3">
+          <i class="bi bi-gear-wide-connected me-2 text-accent"></i>Methodology
+        </h5>
+        <ol class="text-muted small">
+          <li><strong>Data Loading:</strong> NSL-KDD training and test files ingested using pandas.</li>
+          <li><strong>Pre-processing:</strong> Categorical features encoded with <code>LabelEncoder</code>; numeric features standardised with <code>StandardScaler</code>.</li>
+          <li><strong>Model Selection:</strong> Multiple classifiers compared — Logistic Regression, Decision Tree, Random Forest, K-NN, SVM, Gradient Boosting.</li>
+          <li><strong>Evaluation:</strong> Accuracy, Precision, Recall, F1-Score, ROC-AUC on the KDDTest+ set.</li>
+          <li><strong>Best Model:</strong> Random Forest — highest accuracy and generalisation.</li>
+          <li><strong>Artefact Saving:</strong> Model, scaler, and encoders persisted with <code>pickle</code> for deployment.</li>
+        </ol>
+      </div>
+
+      <div class="ids-card">
+        <h5 class="card-section-title mb-3">
+          <i class="bi bi-layers-fill me-2 text-accent"></i>Application Architecture
+        </h5>
+        <div class="row g-3 text-center">
+          {% set layers = [
+            ('bi-window', 'Frontend', 'Bootstrap 5 dark dashboard'),
+            ('bi-server', 'Backend', 'Flask REST routes'),
+            ('bi-cpu', 'Prediction', 'Random Forest inference'),
+            ('bi-file-earmark-code', 'Data Layer', 'pandas + pickle artefacts'),
+          ] %}
+          {% for icon, title, desc in layers %}
+          <div class="col-6 col-md-3">
+            <div class="arch-tile">
+              <i class="bi {{ icon }} text-accent fs-3"></i>
+              <div class="mt-2 fw-600">{{ title }}</div>
+              <div class="small text-muted">{{ desc }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right: quick facts -->
+    <div class="col-lg-4">
+
+      <div class="ids-card mb-4">
+        <h6 class="card-section-title mb-3">
+          <i class="bi bi-info-square-fill me-2 text-accent"></i>Quick Facts
+        </h6>
+        <ul class="quick-facts list-unstyled mb-0">
+          <li><span>Model</span><strong>Random Forest</strong></li>
+          <li><span>Dataset</span><strong>NSL-KDD</strong></li>
+          <li><span>Features</span><strong>{{ model_info.features }}</strong></li>
+          <li><span>Task</span><strong>Binary Classification</strong></li>
+          <li><span>Framework</span><strong>Flask + Bootstrap 5</strong></li>
+          <li><span>ML Library</span><strong>scikit-learn</strong></li>
+        </ul>
+      </div>
+
+      <div class="ids-card mb-4">
+        <h6 class="card-section-title mb-3">
+          <i class="bi bi-shield-fill-exclamation me-2 text-accent"></i>Attack Classes
+        </h6>
+        <div class="d-flex flex-column gap-2">
+          {% for cls, desc in [('DoS','Denial of Service'),('Probe','Surveillance/Scanning'),
+                                ('R2L','Remote-to-Local'),('U2R','User-to-Root')] %}
+          <div class="attack-tag">
+            <span class="attack-tag-name">{{ cls }}</span>
+            <span class="attack-tag-desc text-muted small">{{ desc }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="ids-card">
+        <h6 class="card-section-title mb-3">
+          <i class="bi bi-tools me-2 text-accent"></i>Tech Stack
+        </h6>
+        <div class="d-flex flex-wrap gap-2">
+          {% for tag in ['Python 3','Flask','scikit-learn','pandas','NumPy',
+                          'Bootstrap 5','Chart.js','pickle'] %}
+          <span class="tech-tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+{% endblock %}

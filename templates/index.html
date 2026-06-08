@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ──────────────────────────────────────────────────────────────── -->
+<section class="hero-section">
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="container py-5">
+    <div class="row align-items-center gy-5">
+
+      <div class="col-lg-7">
+        <div class="hero-badge mb-3">
+          <span class="badge-dot"></span>REAL-TIME NETWORK ANALYSIS
+        </div>
+        <h1 class="hero-title">
+          AI-Based Network<br>
+          <span class="text-accent">Intrusion Detection</span><br>
+          System
+        </h1>
+        <p class="hero-sub mt-3">
+          Powered by a Random Forest model trained on the NSL-KDD benchmark dataset.
+          Detects whether a network connection is <strong class="text-safe">normal</strong>
+          or a potential <strong class="text-danger">attack</strong> in milliseconds.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="{{ url_for('predict') }}" class="btn btn-accent btn-lg px-4">
+            <i class="bi bi-cpu-fill me-2"></i>Analyse Traffic
+          </a>
+          <a href="{{ url_for('upload') }}" class="btn btn-outline-secondary btn-lg px-4">
+            <i class="bi bi-cloud-upload-fill me-2"></i>Batch Upload
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5 d-none d-lg-flex justify-content-center">
+        <div class="shield-graphic">
+          <i class="bi bi-shield-fill-check"></i>
+          <div class="shield-ring ring1"></div>
+          <div class="shield-ring ring2"></div>
+          <div class="shield-ring ring3"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Stat cards ─────────────────────────────────────────────────────────── -->
+<section class="container pb-4">
+  <div class="row g-4">
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="ids-card stat-card">
+        <div class="stat-icon text-accent"><i class="bi bi-diagram-3-fill"></i></div>
+        <div class="stat-value">{{ model_info.features }}</div>
+        <div class="stat-label">Input Features</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="ids-card stat-card">
+        <div class="stat-icon text-safe"><i class="bi bi-database-fill-check"></i></div>
+        <div class="stat-value">NSL-KDD</div>
+        <div class="stat-label">Training Dataset</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="ids-card stat-card">
+        <div class="stat-icon" style="color:var(--ids-warn)"><i class="bi bi-tree-fill"></i></div>
+        <div class="stat-value">Random<br>Forest</div>
+        <div class="stat-label">Best Model</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+      <div class="ids-card stat-card">
+        <div class="stat-icon text-danger"><i class="bi bi-shield-exclamation"></i></div>
+        <div class="stat-value">Binary</div>
+        <div class="stat-label">Classification Task</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── How it works ───────────────────────────────────────────────────────── -->
+<section class="container pb-5">
+  <h2 class="section-heading mb-4">
+    <span class="heading-accent">&#47;&#47;</span> How It Works
+  </h2>
+
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="ids-card flow-card h-100">
+        <div class="flow-step">01</div>
+        <h5 class="mt-3">Input Traffic Data</h5>
+        <p class="text-muted small">
+          Provide a network connection record manually, load a demo sample, or upload
+          a CSV batch from the NSL-KDD test set.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ids-card flow-card h-100">
+        <div class="flow-step">02</div>
+        <h5 class="mt-3">Feature Processing</h5>
+        <p class="text-muted small">
+          Categorical features are label-encoded and all values are normalised using
+          the same scaler fitted during training.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ids-card flow-card h-100">
+        <div class="flow-step">03</div>
+        <h5 class="mt-3">Prediction & Report</h5>
+        <p class="text-muted small">
+          The Random Forest model outputs a label — <span class="text-safe">Normal</span>
+          or <span class="text-danger">Attack</span> — together with a confidence score
+          and visual summary.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Model comparison table ────────────────────────────────────────────── -->
+{% if model_info.comparison %}
+<section class="container pb-5">
+  <h2 class="section-heading mb-4">
+    <span class="heading-accent">&#47;&#47;</span> Model Comparison
+  </h2>
+  <div class="ids-card p-0 overflow-hidden">
+    <div class="table-responsive">
+      <table class="table ids-table mb-0">
+        <thead>
+          <tr>
+            {% for col in model_info.comparison[0].keys() %}
+              <th>{{ col | replace('_',' ') | title }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in model_info.comparison %}
+            <tr {% if 'Random Forest' in row.values() %}class="highlight-row"{% endif %}>
+              {% for val in row.values() %}
+                <td>{{ val }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Batch Upload{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <div class="page-header mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-cloud-upload-fill text-accent me-2"></i>Batch CSV Analysis
+    </h1>
+    <p class="page-sub">
+      Upload a CSV file containing multiple network connection records.
+      The system will classify each row as <span class="text-safe">Normal</span> or
+      <span class="text-danger">Attack</span> and generate a summary report.
+    </p>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- Upload card -->
+    <div class="col-lg-7">
+      <div class="ids-card">
+        <h6 class="card-section-title mb-4">
+          <i class="bi bi-file-earmark-arrow-up me-2 text-accent"></i>Select CSV File
+        </h6>
+
+        <form method="POST" action="{{ url_for('upload') }}"
+              enctype="multipart/form-data" id="uploadForm" novalidate>
+
+          <div class="upload-drop-zone mb-3" id="dropZone">
+            <i class="bi bi-cloud-upload display-5 text-accent"></i>
+            <p class="mt-2 mb-0">Drag &amp; drop your CSV here, or click to browse</p>
+            <small class="text-muted">CSV only · max 16 MB · max 50 000 rows</small>
+            <input type="file" class="upload-file-input" id="csvFile"
+                   name="file" accept=".csv" required />
+          </div>
+
+          <div id="fileInfo" class="file-info-bar d-none mb-3">
+            <i class="bi bi-file-earmark-spreadsheet me-2 text-accent"></i>
+            <span id="fileName">—</span>
+            <span id="fileSize" class="ms-2 text-muted small"></span>
+          </div>
+
+          <button type="submit" class="btn btn-accent px-5 w-100" id="uploadBtn" disabled>
+            <i class="bi bi-send-fill me-2"></i>Analyse Batch
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="col-lg-5">
+      <div class="ids-card mb-4">
+        <h6 class="card-section-title mb-3">
+          <i class="bi bi-info-circle-fill me-2 text-accent"></i>CSV Format
+        </h6>
+        <p class="small text-muted">
+          The CSV must contain the same feature columns used during model training
+          (NSL-KDD feature set).  A header row is required.
+        </p>
+        <p class="small text-muted mb-0">
+          Extra columns (e.g. <code>label</code>) are silently ignored.
+          Missing columns will trigger a warning but the system will still attempt prediction.
+        </p>
+      </div>
+
+      <div class="ids-card">
+        <h6 class="card-section-title mb-3">
+          <i class="bi bi-list-check me-2 text-accent"></i>Expected Columns (sample)
+        </h6>
+        <code class="small d-block text-muted lh-lg">
+          duration, protocol_type, service, flag,<br>
+          src_bytes, dst_bytes, land, wrong_fragment,<br>
+          urgent, hot, num_failed_logins, logged_in,<br>
+          count, srv_count, serror_rate, …
+        </code>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

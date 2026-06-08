@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Analyse Traffic{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="page-header mb-4">
+    <h1 class="page-title">
+      <i class="bi bi-cpu-fill text-accent me-2"></i>Single Traffic Analysis
+    </h1>
+    <p class="page-sub">Fill in the network connection features and click <strong>Analyse</strong>.
+      Use the demo buttons to auto-fill a known normal or attack record.</p>
+  </div>
+
+  <!-- Demo buttons -->
+  <div class="ids-card mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <span class="demo-label"><i class="bi bi-lightning-fill me-1 text-accent"></i>Quick Demo:</span>
+      <button type="button" id="btnNormal" class="btn btn-safe-outline px-4">
+        <i class="bi bi-shield-fill-check me-2"></i>Load Normal Sample
+      </button>
+      <button type="button" id="btnAttack" class="btn btn-danger-outline px-4">
+        <i class="bi bi-exclamation-octagon-fill me-2"></i>Load Attack Sample
+      </button>
+      <button type="button" id="btnClear" class="btn btn-outline-secondary px-3">
+        <i class="bi bi-x-circle me-1"></i>Clear
+      </button>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <form method="POST" action="{{ url_for('predict') }}" id="predictForm" novalidate>
+
+    <!-- Categorical features -->
+    <div class="ids-card mb-4">
+      <h6 class="card-section-title mb-3">
+        <i class="bi bi-tag-fill me-2 text-accent"></i>Categorical Features
+      </h6>
+      <div class="row g-3">
+
+        <div class="col-md-4">
+          <label class="form-label ids-label" for="protocol_type">protocol_type</label>
+          <select class="form-select ids-select" id="protocol_type" name="protocol_type">
+            {% for opt in categorical_options.get('protocol_type', ['tcp','udp','icmp']) %}
+              <option value="{{ opt }}">{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label ids-label" for="service">service</label>
+          <select class="form-select ids-select" id="service" name="service">
+            {% for opt in categorical_options.get('service', ['http','ftp','smtp','ssh','dns','private','other']) %}
+              <option value="{{ opt }}">{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label ids-label" for="flag">flag</label>
+          <select class="form-select ids-select" id="flag" name="flag">
+            {% for opt in categorical_options.get('flag', ['SF','S0','REJ','RSTO','RSTOS0','SH','OTH','S1','S2','S3','RSTR']) %}
+              <option value="{{ opt }}">{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Numeric features – rendered in groups -->
+    {% set numeric_groups = [
+      ('Basic Connection', ['duration','src_bytes','dst_bytes','land','wrong_fragment','urgent']),
+      ('Content Features', ['hot','num_failed_logins','logged_in','num_compromised','root_shell',
+                            'su_attempted','num_root','num_file_creations','num_shells',
+                            'num_access_files','num_outbound_cmds','is_host_login','is_guest_login']),
+      ('Traffic Statistics', ['count','srv_count','serror_rate','srv_serror_rate','rerror_rate',
+                              'srv_rerror_rate','same_srv_rate','diff_srv_rate','srv_diff_host_rate']),
+      ('Host-Based Statistics', ['dst_host_count','dst_host_srv_count','dst_host_same_srv_rate',
+                                  'dst_host_diff_srv_rate','dst_host_same_src_port_rate',
+                                  'dst_host_srv_diff_host_rate','dst_host_serror_rate',
+                                  'dst_host_srv_serror_rate','dst_host_rerror_rate',
+                                  'dst_host_srv_rerror_rate']),
+    ] %}
+
+    {% for group_name, fields in numeric_groups %}
+      {% set available = [] %}
+      {% for f in fields %}
+        {% if f in feature_names %}{% set _ = available.append(f) %}{% endif %}
+      {% endfor %}
+      {% if available %}
+      <div class="ids-card mb-4">
+        <h6 class="card-section-title mb-3">
+          <i class="bi bi-sliders me-2 text-accent"></i>{{ group_name }}
+        </h6>
+        <div class="row g-3">
+          {% for feat in available %}
+          <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label ids-label small" for="{{ feat }}">{{ feat }}</label>
+            <input type="number" step="any" class="form-control ids-input"
+                   id="{{ feat }}" name="{{ feat }}" value="0" />
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    {% endfor %}
+
+    <!-- Submit -->
+    <div class="d-flex gap-3">
+      <button type="submit" class="btn btn-accent btn-lg px-5">
+        <i class="bi bi-search me-2"></i>Analyse Connection
+      </button>
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg px-4">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </a>
+    </div>
+
+  </form>
+</div>
+
+<!-- Hidden data for JS demo buttons -->
+<script>
+  window.IDS_NORMAL_SAMPLE = {{ normal_sample | safe }};
+  window.IDS_ATTACK_SAMPLE = {{ attack_sample | safe }};
+</script>
+{% endblock %}
